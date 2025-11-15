@@ -1,0 +1,543 @@
+<!-- Chosen Palette: Warm Neutrals (Amber) with Teal Accent -->
+<!-- Application Structure Plan: Ho scelto una struttura a schede (tabs) perché l'analisi è multi-dimensionale e densa. Questo permette all'investitore di navigare per "temi" (Sintesi, Mercato, Offerta, Domanda, Calendario) senza essere sopraffatto da una pagina unica troppo lunga. La "Sintesi & Strategia" è la prima scheda, fornendo la risposta e il piano d'azione immediatamente, un approccio "answer-first" ideale per un decisore. L'interazione principale è il cambio di scheda, che ricarica il contesto visivo. -->
+<!-- Visualization & Content Choices: Stagionalità -> Goal: Mostrare picchi/valli -> Viz: Grafico a linee (Chart.js) -> Interaction: Hover tooltip -> Justification: Immediata comprensione dei mesi "caldi" (Lug/Ago) e della sfida della bassa stagione. Origine Turisti -> Goal: Capire la divisione ita/estero -> Viz: Grafico a ciambella (Chart.js) -> Justification: Chiara visualizzazione delle proporzioni. Offerta Ricettiva -> Goal: Quantificare la concorrenza -> Viz: Grafico a barre (Chart.js) -> Justification: Confronto diretto tra tipologie. Prezzi/Occupazione -> Goal: Fornire stime per il business plan -> Viz: Schede HTML/Tailwind -> Interaction: Nessuna (lettura diretta) -> Justification: Più leggibile e responsive di una tabella per dati segmentati per tipologia. Calendario -> Goal: Identificare opportunità -> Viz: Lista HTML/Tailwind -> Justification: Lettura rapida. -->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analisi Mercato Turistico - Sassari</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fdfbf6;
+        }
+        .tab-button {
+            transition: all 0.3s ease;
+        }
+        .tab-button.active {
+            border-bottom-color: #0d9488;
+            color: #0d9488;
+            font-weight: 600;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .card {
+            background-color: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+        .card:hover {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .kpi-card {
+            background: linear-gradient(135deg, #f0fdfa 0%, #ffffff 100%);
+            border-left: 4px solid #0d9488;
+        }
+        .calendar-item {
+            border-left: 4px solid #14b8a6;
+        }
+    </style>
+</head>
+<body class="antialiased text-gray-800">
+
+    <div class="container mx-auto p-4 md:p-8 max-w-7xl">
+
+        <header class="mb-8">
+            <h1 class="text-4xl font-bold text-gray-900">Analisi Mercato Turistico: Sassari</h1>
+            <p class="text-xl text-gray-600 mt-2">Opportunità di investimento per il 2024/2025 nel settore extra-alberghiero.</p>
+        </header>
+
+        <div class="border-b border-gray-200 mb-8">
+            <nav class="flex flex-wrap -mb-px" aria-label="Tabs">
+                <button class="tab-button active text-lg py-4 px-1 text-center border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300" data-tab="tab-sintesi">
+                    Sintesi & Strategia
+                </button>
+                <button class="tab-button text-lg py-4 px-1 ml-8 text-center border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300" data-tab="tab-dati">
+                    Dati di Mercato
+                </button>
+                <button class="tab-button text-lg py-4 px-1 ml-8 text-center border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300" data-tab="tab-offerta">
+                    Offerta & Prezzi
+                </button>
+                <button class="tab-button text-lg py-4 px-1 ml-8 text-center border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300" data-tab="tab-domanda">
+                    Domanda & Trend
+                </button>
+                <button class="tab-button text-lg py-4 px-1 ml-8 text-center border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300" data-tab="tab-calendario">
+                    Calendario Opportunità 2025
+                </button>
+            </nav>
+        </div>
+
+        <main>
+            <div id="tab-sintesi" class="tab-content active">
+                <p class="text-lg text-gray-700 mb-6">Questa sezione riassume l'analisi strategica e fornisce un piano d'azione pratico per un investitore che valuta l'ingresso nel mercato di Sassari (e provincia). Le raccomandazioni si concentrano sui diversi modelli di business: acquisto, subaffitto e property management.</p>
+                
+                <h2 class="text-3xl font-semibold text-teal-800 mb-6">Piano d'Azione: 4 Mosse Chiave</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="card kpi-card">
+                        <span class="text-4xl font-bold text-teal-600">1</span>
+                        <h3 class="text-xl font-semibold text-gray-900 mt-2 mb-2">Adottare il Modello "Property Management"</h3>
+                        <p class="text-gray-600">Iniziare con la gestione di proprietà esistenti (modello "Property Manager") è la strategia a più basso rischio e più alta scalabilità. Permette di costruire un portafoglio e un brand senza l'onere dell'acquisto o dell'affitto a lungo termine in un mercato stagionale.</p>
+                    </div>
+                    <div class="card kpi-card">
+                        <span class="text-4xl font-bold text-teal-600">2</span>
+                        <h3 class="text-xl font-semibold text-gray-900 mt-2 mb-2">Doppia Focalizzazione Geografica</h3>
+                        <p class="text-gray-600">Non puntare solo sulla costa (es. Alghero, Stintino), ma bilanciare il portafoglio con immobili a Sassari città. La città offre una domanda più stabile (università, affari, eventi culturali) che compensa la bassissima stagione costiera, mitigando il rischio.</p>
+                    </div>
+                    <div class="card kpi-card">
+                        <span class="text-4xl font-bold text-teal-600">3</span>
+                        <h3 class="text-xl font-semibold text-gray-900 mt-2 mb-2">Differenziazione sul Target "Smart Worker"</h3>
+                        <p class="text-gray-600">Mentre le famiglie dominano l'estate, puntare su coppie e "smart worker" in media stagione (Apr-Giu, Set-Ott) è la chiave per aumentare l'occupazione. Offrire Wi-Fi ad altissima velocità, postazioni lavoro ergonomiche e pacchetti esperienziali (es. "Work from Sardinia").</p>
+                    </div>
+                    <div class="card kpi-card">
+                        <span class="text-4xl font-bold text-teal-600">4</span>
+                        <h3 class="text-xl font-semibold text-gray-900 mt-2 mb-2">Costruire un Brand e Canali Diretti</h3>
+                        <p class="text-gray-600">Utilizzare le OTA (Booking, Airbnb) per la trazione iniziale, ma investire da subito in un sito web con booking engine proprietario e in una strategia social (Instagram/TikTok) per disintermediare, fidelizzare i clienti e ridurre le commissioni.</p>
+                    </div>
+                </div>
+
+                <h2 class="text-3xl font-semibold text-teal-800 mt-12 mb-6">Analisi Strategica per l'Investitore</h2>
+                <div class="card">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                            <h4 class="text-xl font-semibold mb-3">Strategia d'Ingresso Raccomandata</h4>
+                            <p class="mb-2"><strong>1. Property Management:</strong> Scelta migliore per iniziare. Basso capitale, si costruisce un brand di servizio.</p>
+                            <p class="mb-2"><strong>2. Affitto e Subaffitto:</strong> Rischioso. I proprietari conoscono il valore estivo e i canoni d'affitto 4+4 sono alti, rendendo difficile la marginalità sulla sublocazione turistica se non si garantisce un'occupazione >70% per 6 mesi.</p>
+                            <p class="mb-2"><strong>3. Acquisto per Reddito:</strong> Alto capitale richiesto. Profittevole solo sulla costa se si acquista a un prezzo vantaggioso, ma l'immobile rimane vuoto per molti mesi. Più stabile l'acquisto a Sassari città per un mix studenti/turisti.</p>
+
+                            <h4 class="text-xl font-semibold mt-6 mb-3">Target più Profittevole</h4>
+                            <ul class="list-disc list-inside text-gray-700 space-y-2">
+                                <li><strong>Estate (Costa):</strong> Famiglie italiane e tedesche (richiedono trilocali/ville, servizi per bambini, parcheggio).</li>
+                                <li><strong>Media Stagione (Città/Costa):</strong> Coppie (italiane, francesi) e Smart Worker (internazionali). Cercano esperienze, Wi-Fi eccellente, flessibilità.</li>
+                                <li><strong>Bassa Stagione (Città):</strong> Lavoratori in trasferta, professori/studenti universitari (brevi periodi).</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="text-xl font-semibold mb-3">Tipologie di Immobili Interessanti</h4>
+                            <ul class="list-disc list-inside text-gray-700 space-y-2">
+                                <li><strong>Trilocale (60-80mq):</strong> La tipologia più flessibile. Adatta a famiglie in estate e a coppie/lavoratori in media stagione (usando una camera come studio).</li>
+                                <li><strong>Bilocale (40-50mq):</strong> Ideale per il target "coppie" e "smart worker". Più facile da gestire e mantenere pieno in città.</li>
+                                <li><strong>Villa (Costa):</strong> Solo se si punta a un target altospendente e si offre un servizio premium (es. piscina, chef privato). Alta marginalità ma altissimi costi di gestione.</li>
+                            </ul>
+                            
+                            <h4 class="text-xl font-semibold mt-6 mb-3">Punti Differenzianti Chiave</h4>
+                             <ul class="list-disc list-inside text-gray-700 space-y-2">
+                                <li><strong>Servizio Premium:</strong> Check-in automatizzato, pulizia impeccabile, kit di benvenuto con prodotti locali.</li>
+                                <li><strong>Tecnologia:</strong> Wi-Fi Fibra (non negoziabile), Smart TV con Netflix, serrature smart.</li>
+                                <li><strong>Branding Esperienziale:</strong> Convenzioni con cantine, noleggi e-bike, tour guidati. Vendere la destinazione, non solo il letto.</li>
+                                <li><strong>Pricing Dinamico:</strong> Uso di software per ottimizzare le tariffe giornalmente in base a domanda ed eventi.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-dati" class="tab-content">
+                <p class="text-lg text-gray-700 mb-6">Questa sezione analizza i flussi turistici aggregati per la provincia di Sassari, utilizzando le stime del 2024 (basate sui dati 2023). I dati evidenziano una forte stagionalità e una dipendenza sia dal mercato italiano che da quello estero.</p>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="card">
+                        <h3 class="text-2xl font-semibold text-center mb-4">Stagionalità: Arrivi e Presenze (Stima 2024)</h3>
+                        <p class="text-center text-sm text-gray-500 mb-4">Il grafico mostra il picco estremo nei mesi di Luglio e Agosto, che da soli rappresentano oltre il 50% delle presenze annuali.</p>
+                        <div class="chart-container">
+                            <canvas id="seasonalityChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3 class="text-2xl font-semibold text-center mb-4">Provenienza dei Turisti (Stima 2024)</h3>
+                        <p class="text-center text-sm text-gray-500 mb-4">Il mercato è quasi equamente diviso tra visitatori italiani ed esteri, con una leggera prevalenza del mercato domestico.</p>
+                        <div class="chart-container" style="max-height: 300px; height: 280px;">
+                            <canvas id="originChart"></canvas>
+                        </div>
+                        <div class="flex justify-around mt-6">
+                            <div>
+                                <h4 class="text-lg font-semibold text-teal-700">Principali Mercati Italiani</h4>
+                                <ul class="list-disc list-inside text-gray-600">
+                                    <li>Lombardia</li>
+                                    <li>Piemonte</li>
+                                    <li>Lazio</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-semibold text-teal-700">Principali Mercati Stranieri</h4>
+                                <ul class="list-disc list-inside text-gray-600">
+                                    <li>Germania</li>
+                                    <li>Francia</li>
+                                    <li>Svizzera</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-offerta" class="tab-content">
+                 <p class="text-lg text-gray-700 mb-6">L'offerta ricettiva nella provincia di Sassari è dominata dal settore extra-alberghiero, che rappresenta la concorrenza diretta per un investitore. I prezzi e l'occupazione variano drasticamente tra costa e città, e per tipologia di immobile.</p>
+
+                <div class="card mb-8">
+                     <h3 class="text-2xl font-semibold text-center mb-4">Strutture Ricettive: Offerta Totale (Stima)</h3>
+                     <div class="chart-container" style="height: 300px;">
+                        <canvas id="supplyChart"></canvas>
+                     </div>
+                </div>
+                
+                <div class="card mb-8">
+                    <h3 class="text-2xl font-semibold mb-4">Analisi Competitor (Extra-Alberghiero)</h3>
+                    <div class="flex flex-col md:flex-row gap-6">
+                        <div class="flex-1 p-4 bg-green-50 rounded-lg">
+                            <h4 class="text-lg font-semibold text-green-800">Punti di Forza</h4>
+                            <ul class="list-disc list-inside text-green-700 mt-2">
+                                <li>Offerta molto frammentata (poca concorrenza "brandizzata").</li>
+                                <li>Posizioni eccellenti (centri storici, fronte mare).</li>
+                                <li>Costi percepiti più bassi rispetto agli hotel.</li>
+                            </ul>
+                        </div>
+                        <div class="flex-1 p-4 bg-red-50 rounded-lg">
+                            <h4 class="text-lg font-semibold text-red-800">Punti di Debolezza</h4>
+                            <ul class="list-disc list-inside text-red-700 mt-2">
+                                <li>Qualità media incostante (arredi datati, scarsa pulizia).</li>
+                                <li>Mancanza di servizi professionali (check-in, assistenza).</li>
+                                <li>Scarsa presenza in bassa stagione (molti chiudono).</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 class="text-2xl font-semibold mb-6 text-center">Prezzo Medio e Occupazione Stimata (per Tipologia)</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="card text-center">
+                        <h4 class="text-xl font-semibold text-teal-700">Bilocale</h4>
+                        <p class="text-sm text-gray-500">(ca. 40-50 mq)</p>
+                        <p class="text-3xl font-bold text-gray-900 my-3">€ 90 - 150</p>
+                        <p class="text-sm text-gray-600 mb-3">/ notte (media stagionale)</p>
+                        <hr class="my-3">
+                        <h5 class="font-semibold">Occupazione Stimata</h5>
+                        <p class="text-gray-600">Picco (Lug/Ago): <strong>90-95%</strong></p>
+                        <p class="text-gray-600">Bassa Stagione: <strong>25%</strong> (solo città)</p>
+                    </div>
+                    <div class="card text-center">
+                        <h4 class="text-xl font-semibold text-teal-700">Trilocale</h4>
+                        <p class="text-sm text-gray-500">(ca. 60-80 mq)</p>
+                        <p class="text-3xl font-bold text-gray-900 my-3">€ 130 - 220</p>
+                        <p class="text-sm text-gray-600 mb-3">/ notte (media stagionale)</p>
+                        <hr class="my-3">
+                        <h5 class="font-semibold">Occupazione Stimata</h5>
+                        <p class="text-gray-600">Picco (Lug/Ago): <strong>90-95%</strong></p>
+                        <p class="text-gray-600">Bassa Stagione: <strong>20%</strong></p>
+                    </div>
+                    <div class="card text-center">
+                        <h4 class="text-xl font-semibold text-teal-700">Quadrilocale</h4>
+                        <p class="text-sm text-gray-500">(ca. 90-110 mq)</p>
+                        <p class="text-3xl font-bold text-gray-900 my-3">€ 180 - 300</p>
+                        <p class="text-sm text-gray-600 mb-3">/ notte (media stagionale)</p>
+                        <hr class="my-3">
+                        <h5 class="font-semibold">Occupazione Stimata</h5>
+                        <p class="text-gray-600">Picco (Lug/Ago): <strong>85-90%</strong></p>
+                        <p class="text-gray-600">Bassa Stagione: <strong>10-15%</strong></p>
+                    </div>
+                    <div class="card text-center">
+                        <h4 class="text-xl font-semibold text-teal-700">Villa</h4>
+                        <p class="text-sm text-gray-500">(Indipendente)</p>
+                        <p class="text-3xl font-bold text-gray-900 my-3">€ 350 - 800+</p>
+                        <p class="text-sm text-gray-600 mb-3">/ notte (alta stagione)</p>
+                        <hr class="my-3">
+                        <h5 class="font-semibold">Occupazione Stimata</h5>
+                        <p class="text-gray-600">Picco (Lug/Ago): <strong>95-100%</strong></p>
+                        <p class="text-gray-600">Bassa Stagione: <strong>< 5%</strong> (spesso chiuse)</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-domanda" class="tab-content">
+                <p class="text-lg text-gray-700 mb-6">Comprendere le motivazioni dei turisti, i canali che utilizzano per prenotare e le tendenze emergenti è fondamentale per definire una strategia di marketing e di prodotto efficace.</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="card">
+                        <h3 class="text-2xl font-semibold mb-4">Motivazioni Principali del Viaggio</h3>
+                        <ul class="space-y-3">
+                            <li class="flex items-center">
+                                <span class="text-2xl mr-3">🌊</span>
+                                <div>
+                                    <h4 class="font-semibold">Turismo Balneare</h4>
+                                    <p class="text-sm text-gray-600">Motore trainante (Stintino, Alghero, Asinara). Domanda concentrata da Giugno a Settembre.</p>
+                                </div>
+                            </li>
+                            <li class="flex items-center">
+                                <span class="text-2xl mr-3">🏛️</span>
+                                <div>
+                                    <h4 class="font-semibold">Cultura ed Eventi</h4>
+                                    <p class="text-sm text-gray-600">Sassari città, Alghero (centro catalano), Castelsardo. Eventi come la Cavalcata e i Candelieri.</p>
+                                </div>
+                            </li>
+                             <li class="flex items-center">
+                                <span class="text-2xl mr-3">🍃</span>
+                                <div>
+                                    <h4 class="font-semibold">Natura e Sport</h4>
+                                    <p class="text-sm text-gray-600">Parco Nazionale dell'Asinara, trekking, diving, e-bike. Domanda in crescita in media stagione.</p>
+                                </div>
+                            </li>
+                            <li class="flex items-center">
+                                <span class="text-2xl mr-3">🍷</span>
+                                <div>
+                                    <h4 class="font-semibold">Enogastronomia</h4>
+                                    <p class="text-sm text-gray-600">Tour delle cantine (Vermentino), agriturismi. Driver importante per il target esperienziale.</p>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <h3 class="text-2xl font-semibold mb-4">Canali di Prenotazione e Trend</h3>
+                        
+                        <h4 class="text-lg font-semibold mt-4 mb-2">Canali più Utilizzati</h4>
+                        <ul class="list-disc list-inside text-gray-700">
+                            <li><strong>Booking.com:</strong> Dominante, specialmente per il mercato internazionale e le prenotazioni last-minute.</li>
+                            <li><strong>Airbnb:</strong> Forte su appartamenti e ville, preferito dal target più giovane ed esperienziale.</li>
+                            <li><strong>Siti diretti/Agenzie locali:</strong> Utilizzati dal target fidelizzato (soprattutto italiani).</li>
+                        </ul>
+
+                        <h4 class="text-lg font-semibold mt-6 mb-2">Trend Emergenti</h4>
+                        <ul class="list-disc list-inside text-gray-700">
+                            <li><strong>Turismo Esperienziale:</strong> La richiesta non è solo per un alloggio, ma per un'esperienza (corsi di cucina, tour in barca).</li>
+                            <li><strong>Smart Working:</strong> Crescita della domanda in media stagione per soggiorni medio-lunghi (1-3 settimane) da parte di lavoratori da remoto.</li>
+                            <li><strong>Sostenibilità:</strong> Maggiore attenzione a pratiche green (raccolta differenziata, prodotti locali).</li>
+                        </ul>
+                    </div>
+                </div>
+                 <div class="card mt-8">
+                    <h3 class="text-2xl font-semibold mb-4">Analisi Recensioni Medie: Cosa Apprezzano e Cosa Criticano</h3>
+                    <div class="flex flex-col md:flex-row gap-6">
+                        <div class="flex-1 p-4 bg-blue-50 rounded-lg">
+                            <h4 class="text-lg font-semibold text-blue-800">Punti Apprezzati (+)</h4>
+                            <ul class="list-disc list-inside text-blue-700 mt-2">
+                                <li>Posizione (vicinanza al mare o al centro).</li>
+                                <li>Ospitalità e gentilezza dei proprietari.</li>
+                                <li>Pulizia (quando è impeccabile, è il primo fattore di lode).</li>
+                                <li>Presenza di extra (macchinetta del caffè, bottiglia d'acqua).</li>
+                            </ul>
+                        </div>
+                        <div class="flex-1 p-4 bg-yellow-50 rounded-lg">
+                            <h4 class="text-lg font-semibold text-yellow-800">Criticità Comuni (-)</h4>
+                            <ul class="list-disc list-inside text-yellow-700 mt-2">
+                                <li>Wi-Fi lento o assente (critica n.1 per gli stranieri).</li>
+                                <li>Difficoltà di parcheggio.</li>
+                                <li>Arredi datati o "spogli".</li>
+                                <li>Mancanza di beni di prima necessità (sale, olio, sapone).</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-calendario" class="tab-content">
+                <p class="text-lg text-gray-700 mb-6">Identificare le date chiave del 2025 è essenziale per una strategia di pricing dinamico. Questi sono i periodi in cui la domanda esplode e le tariffe possono (e devono) essere massimizzate.</p>
+                
+                <div class="space-y-6">
+                    <div>
+                        <h3 class="text-2xl font-semibold text-red-700 mb-3">Altissima Stagione (Occupazione 100%)</h3>
+                        <div class="calendar-item bg-white shadow rounded-lg p-4">
+                            <strong>Settimana di Ferragosto (11-17 Agosto 2025):</strong> Picco assoluto dell'anno.
+                        </div>
+                        <div class="calendar-item bg-white shadow rounded-lg p-4 mt-3">
+                            <strong>Periodo 20 Luglio - 24 Agosto 2025:</strong> Le 5 settimane centrali dell'estate.
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-2xl font-semibold text-teal-700 mb-3">Eventi Locali (Domanda Extra)</h3>
+                        <div class="calendar-item bg-white shadow rounded-lg p-4">
+                            <strong>Cavalcata Sarda (Sassari - ca. 29 Maggio 2025):</strong> Enorme afflusso in città, tariffe da alta stagione.
+                        </div>
+                         <div class="calendar-item bg-white shadow rounded-lg p-4 mt-3">
+                            <strong>Faradda di li Candareri (Sassari - 14 Agosto 2025):</strong> Patrimonio UNESCO, si sovrappone al picco estivo massimizzando la domanda in città.
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-2xl font-semibold text-blue-700 mb-3">Festività Nazionali e Ponti 2025 (Media Stagione)</h3>
+                        <div class="calendar-item bg-white shadow rounded-lg p-4">
+                            <strong>Capodanno (fino al 6 Gennaio 2025):</strong> Buona domanda ad Alghero (Cap d'Any).</li>
+                        </div>
+                        <div class="calendar-item bg-white shadow rounded-lg p-4 mt-3">
+                            <strong>Settimana Santa e Pasqua (18-21 Aprile 2025):</strong> Ottima domanda (specialmente ad Alghero e Castelsardo per i riti). Primo "test" della stagione.
+                        </div>
+                        <div class="calendar-item bg-white shadow rounded-lg p-4 mt-3">
+                            <strong>Ponte 25 Aprile (25-27 Aprile 2025):</strong> Weekend lungo, alta domanda.
+                        </div>
+                        <div class="calendar-item bg-white shadow rounded-lg p-4 mt-3">
+                            <strong>Ponte 1 Maggio (1-4 Maggio 2025):</strong> Weekend lungo, altissima domanda.
+                        </div>
+                        <div class="calendar-item bg-white shadow rounded-lg p-4 mt-3">
+                            <strong>Ponte 2 Giugno (30 Maggio - 2 Giugno 2025):</strong> Inizio ufficiale della stagione balneare, coincide con la Cavalcata.
+                        </div>
+                        <div class="calendar-item bg-white shadow rounded-lg p-4 mt-3">
+                            <strong>Ponte Ognissanti (31 Ottobre - 2 Novembre 2025):</strong> Ultimo sprazzo di media stagione.
+                        </div>
+                        <div class="calendar-item bg-white shadow rounded-lg p-4 mt-3">
+                            <strong>Ponte Immacolata (6-8 Dicembre 2025):</strong> Opportunità per i mercatini di Natale.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            const tabs = document.querySelectorAll('.tab-button');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const target = tab.getAttribute('data-tab');
+
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+
+                    tabContents.forEach(c => c.classList.remove('active'));
+                    document.getElementById(target).classList.add('active');
+                });
+            });
+
+            function renderSeasonalityChart() {
+                const ctx = document.getElementById('seasonalityChart');
+                if (!ctx) return;
+                new Chart(ctx.getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'],
+                        datasets: [
+                            {
+                                label: 'Arrivi (Stima x1000)',
+                                data: [15, 18, 25, 60, 110, 220, 350, 380, 200, 70, 25, 20],
+                                borderColor: '#0d9488',
+                                backgroundColor: 'rgba(13, 148, 136, 0.1)',
+                                tension: 0.3,
+                                fill: true
+                            },
+                            {
+                                label: 'Presenze (Stima x1000)',
+                                data: [40, 45, 70, 180, 350, 900, 1800, 2100, 800, 250, 70, 50],
+                                borderColor: '#0f766e',
+                                backgroundColor: 'rgba(15, 118, 110, 0.1)',
+                                tension: 0.3,
+                                fill: true
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            tooltip: {
+                                mode: 'index',
+                                intersect: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+
+            function renderOriginChart() {
+                const ctx = document.getElementById('originChart');
+                if (!ctx) return;
+                new Chart(ctx.getContext('2d'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Turisti Italiani', 'Turisti Stranieri'],
+                        datasets: [{
+                            label: 'Provenienza Turisti',
+                            data: [55, 45],
+                            backgroundColor: [
+                                '#0d9488',
+                                '#0f766e'
+                            ],
+                            borderColor: '#fdfbf6',
+                            borderWidth: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                            }
+                        }
+                    }
+                });
+            }
+
+            function renderSupplyChart() {
+                const ctx = document.getElementById('supplyChart');
+                if (!ctx) return;
+                new Chart(ctx.getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: ['Case Vacanza', 'B&B / Affittacamere', 'Strutture Alberghiere', 'Agriturismi', 'Campeggi'],
+                        datasets: [{
+                            label: 'Numero Strutture Stimate',
+                            data: [3500, 2800, 450, 300, 50],
+                            backgroundColor: [
+                                '#0d9488',
+                                '#14b8a6',
+                                '#5eead4',
+                                '#a7f3d0',
+                                '#d1fae5'
+                            ],
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        indexAxis: 'y',
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                         scales: {
+                            x: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+
+            renderSeasonalityChart();
+            renderOriginChart();
+            renderSupplyChart();
+        });
+    </script>
+</body>
+</html>
